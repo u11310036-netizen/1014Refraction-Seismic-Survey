@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>折射震測實驗心得報告｜地球物理通論</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#dceef8; --bg2:#cfe7f5; --panel:#ffffff; --panel2:#eef7fd;
+  --ink:#0d3a5c; --ink2:#2c5a7d; --muted:#5b7d96;
+  --blue:#1f7fc1; --blue-d:#155e93; --sky:#8fc6e8; --sky-l:#c4e2f4;
+  --orange:#d97706; --orange-l:#fdf0dd; --green:#1a7f5a; --green-l:#e2f3ec;
+  --red:#b4462f; --line:#b9d9ee;
+  --shadow:0 10px 30px rgba(21,94,147,.13);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  background:
+    radial-gradient(1100px 520px at 85% -120px, #ffffff 0%, rgba(255,255,255,0) 60%),
+    linear-gradient(180deg,#e8f4fc 0%, var(--bg) 340px, var(--bg2) 100%);
+  line-height:1.75; font-size:16.5px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+h1,h2,h3{font-family:"Noto Serif TC","Noto Sans TC",serif; line-height:1.3; margin:0}
+p{margin:0 0 1em}
+button{font-family:inherit; cursor:pointer}
+:focus-visible{outline:3px solid var(--orange); outline-offset:2px; border-radius:6px}
+.wrap{max-width:1060px; margin:0 auto; padding:0 20px}
+
+/* ---------- fixed nav ---------- */
+nav.top{
+  position:fixed; inset:0 0 auto 0; z-index:50;
+  background:rgba(232,244,252,.88); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+nav.top .inner{max-width:1060px; margin:0 auto; padding:0 20px; display:flex; align-items:center; gap:14px; min-height:56px}
+nav.top .brand{font-weight:900; font-size:15px; letter-spacing:.04em; white-space:nowrap; color:var(--ink); text-decoration:none; display:flex; align-items:center; min-height:44px}
+nav.top .links{margin-left:auto; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+nav.top .links::-webkit-scrollbar{display:none}
+nav.top .links a{
+  color:var(--ink2); text-decoration:none; font-size:14.5px; font-weight:700;
+  padding:8px 13px; border-radius:999px; white-space:nowrap; min-height:40px;
+  display:inline-flex; align-items:center; transition:background .2s,color .2s;
+}
+nav.top .links a:hover{background:#fff}
+nav.top .links a.active{background:var(--blue); color:#fff}
+#progress{position:absolute; left:0; bottom:-1px; height:3px; background:var(--orange); width:0}
+
+/* ---------- hero ---------- */
+header.hero{padding:118px 0 30px}
+.kicker{color:var(--blue-d); font-weight:900; letter-spacing:.32em; font-size:13px; margin-bottom:14px}
+.hero h1{font-size:clamp(38px,7vw,64px); font-weight:900; letter-spacing:.01em}
+.hero .sub{font-size:clamp(17px,2.6vw,21px); color:var(--ink2); margin:16px 0 0; font-weight:500}
+.hero-grid{display:grid; grid-template-columns:1.5fr 1fr; gap:18px; margin-top:30px}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:24px}
+.card h3{font-size:19px; margin-bottom:12px; display:flex; align-items:center; gap:10px}
+.card h3::before{content:""; width:5px; height:22px; border-radius:3px; background:var(--blue); flex:none}
+.info-list{list-style:none; margin:0; padding:0; display:grid; gap:7px; font-size:15.5px}
+.info-list b{color:var(--blue-d); display:inline-block; min-width:4.6em}
+.summary{background:var(--panel2); border:1px solid var(--line); border-left:6px solid var(--blue); border-radius:14px; padding:20px 22px; margin-top:18px; font-size:16.5px}
+.summary b{color:var(--blue-d)}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px}
+.stat{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); text-align:center; padding:20px 10px 16px; box-shadow:var(--shadow)}
+.stat .num{font-size:clamp(28px,5vw,40px); font-weight:900; color:var(--blue-d); line-height:1.15; font-family:"Noto Serif TC",serif}
+.stat .lab{font-weight:700; font-size:15px}
+.stat .note{color:var(--muted); font-size:13.5px}
+
+/* hero cross-section */
+.xsec{margin-top:26px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px 18px 8px; overflow:hidden}
+.xsec svg{display:block; width:100%; height:auto}
+.xsec figcaption{color:var(--muted); font-size:13.5px; padding:6px 4px 10px}
+
+/* ---------- sections ---------- */
+section.chapter{padding:56px 0 8px; scroll-margin-top:76px}
+.ch-head{display:flex; align-items:center; gap:16px; margin-bottom:18px}
+.ch-num{flex:none; width:54px; height:54px; border-radius:50%; background:var(--blue); color:#fff; font-family:"Noto Serif TC",serif; font-weight:900; font-size:26px; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow)}
+.ch-head .en{color:var(--blue); letter-spacing:.3em; font-size:12px; font-weight:900}
+.ch-head h2{font-size:clamp(27px,4.5vw,36px); font-weight:900}
+.lede{font-size:17px; color:var(--ink2); max-width:46em}
+h3.block{font-size:21px; margin:34px 0 12px; padding-left:14px; border-left:6px solid var(--blue)}
+.keypoint{background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin:22px 0}
+.keypoint b{color:var(--blue-d)}
+.warn{background:var(--orange-l); border:1px solid #f0d3a8; border-left:6px solid var(--orange); border-radius:14px; padding:16px 20px; margin:22px 0}
+.warn b{color:#9a5a05}
+
+/* steps */
+.steps{display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin:20px 0 6px}
+.step{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 12px; text-align:center; position:relative}
+.step .n{width:26px;height:26px;border-radius:50%;background:var(--sky-l);color:var(--blue-d);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.step .t{font-weight:900; font-size:15px}
+.step .d{color:var(--muted); font-size:12.5px; line-height:1.55}
+
+/* instrument cards */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px}
+.inst{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px}
+.inst .ico{width:46px;height:46px;border-radius:13px;background:var(--sky-l);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.inst h3{font-size:19px; margin-bottom:8px}
+.inst p{color:var(--ink2); font-size:15.5px; margin:0}
+.inst .tag{display:inline-block;margin-top:12px;background:var(--panel2);border:1px solid var(--line);color:var(--blue-d);font-weight:700;font-size:13px;border-radius:999px;padding:3px 12px}
+
+/* parameter table */
+table.params{width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); margin-top:16px; font-size:15.5px}
+table.params th,table.params td{padding:12px 16px; text-align:left; border-bottom:1px solid #e2eff8; vertical-align:top}
+table.params th{width:9.5em; color:var(--blue-d); background:var(--panel2); font-weight:900; white-space:nowrap}
+table.params tr:last-child th,table.params tr:last-child td{border-bottom:none}
+
+/* interactive panels */
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px; margin-top:18px}
+.panel h3{font-size:19px; margin-bottom:6px}
+.panel .hint{color:var(--muted); font-size:14px; margin-bottom:14px}
+.panel svg.chart{display:block; width:100%; height:auto}
+.detail{background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-top:16px; min-height:86px}
+.detail .dt{font-weight:900; font-size:17px; color:var(--blue-d); margin-bottom:4px}
+.detail p{margin:0; color:var(--ink2); font-size:15.5px}
+.detail .nums{display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:8px; font-size:15px}
+.detail .nums b{color:var(--ink)}
+
+/* shot selector */
+.shot-grid{display:grid; grid-template-columns:repeat(12,1fr); gap:7px; margin-top:14px}
+.shot-btn{border:1.5px solid var(--line); background:#fff; color:var(--ink2); border-radius:11px; padding:8px 2px 6px; min-height:52px; font-weight:900; font-size:14px; line-height:1.25; transition:all .15s}
+.shot-btn small{display:block; font-weight:500; font-size:11px; color:var(--muted)}
+.shot-btn:hover{border-color:var(--blue)}
+.shot-btn.sel{background:var(--orange); border-color:var(--orange); color:#fff}
+.shot-btn.sel small{color:#ffe9cf}
+.shot-btn.low{border-color:#eec27f;background:#fff8ec}
+.legend{display:flex; flex-wrap:wrap; gap:8px 20px; font-size:13.5px; color:var(--ink2); margin-top:10px}
+.legend .sw{display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:6px}
+
+/* sliders */
+.sliders{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:6px 0 4px}
+.slider-box{background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+.slider-box label{font-weight:900; font-size:14.5px; display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.slider-box label output{color:var(--blue-d); font-size:16px; white-space:nowrap}
+.slider-box input[type=range]{width:100%; min-height:36px; accent-color:var(--blue); margin:4px 0 0}
+.slider-box .range-note{color:var(--muted); font-size:12px; display:flex; justify-content:space-between}
+.readouts{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px}
+.readout{background:#fff; border:1.5px dashed var(--sky); border-radius:14px; text-align:center; padding:12px 8px}
+.readout .v{font-weight:900; font-size:21px; color:var(--blue-d); font-family:"Noto Serif TC",serif}
+.readout .l{font-size:13px; color:var(--muted); font-weight:700}
+.formula{background:var(--ink); color:#eaf5fc; border-radius:14px; padding:18px 22px; margin-top:18px; font-size:16px}
+.formula .row{padding:3px 0; overflow-wrap:anywhere}
+.formula b{color:#ffd9a0}
+
+/* stacking bars */
+.bars{display:flex; align-items:flex-end; gap:6px; height:210px; padding:26px 2px 0; border-bottom:2px solid var(--line)}
+.bar-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; background:none; border:none; padding:0; min-height:44px}
+.bar-col .bv{font-weight:900; font-size:13.5px; color:var(--blue-d); margin-bottom:4px}
+.bar-col .bar{width:100%; max-width:52px; background:linear-gradient(180deg,#3d97d4,var(--blue)); border-radius:7px 7px 0 0; transition:height .35s ease, background .2s}
+.bar-col.low .bar{background:linear-gradient(180deg,#e8930c,var(--orange))}
+.bar-col.low .bv{color:var(--orange)}
+.bar-col.sel .bar{outline:3px solid var(--ink); outline-offset:1px}
+.bar-labels{display:flex; gap:6px; padding-top:7px}
+.bar-labels span{flex:1; text-align:center; font-size:12.5px; color:var(--muted); font-weight:700}
+.axis-note{color:var(--muted); font-size:13px; margin-top:8px}
+
+/* offset table */
+.table-scroll{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; margin-top:16px}
+table.data{width:100%; border-collapse:collapse; font-size:15px}
+table.data th{background:var(--blue); color:#fff; padding:11px 12px; text-align:left; font-weight:900; white-space:nowrap}
+table.data td{padding:10px 12px; border-bottom:1px solid #e2eff8; white-space:nowrap}
+table.data tbody tr{cursor:pointer}
+table.data tbody tr:hover td{background:var(--panel2)}
+table.data tbody tr.sel td{background:#fff3e0}
+table.data tr.stable td{font-weight:700}
+.badge{display:inline-block; font-size:12.5px; font-weight:900; border-radius:999px; padding:2px 11px}
+.badge.ok{background:var(--green-l); color:var(--green)}
+.badge.bad{background:#f7e6e1; color:var(--red)}
+.varbar{display:inline-block; vertical-align:middle; width:64px; height:8px; background:#e2eff8; border-radius:4px; margin-left:8px; overflow:hidden}
+.varbar i{display:block; height:100%; background:var(--red); border-radius:4px}
+tr.stable .varbar i{background:var(--green)}
+
+/* reflection */
+.prose{max-width:46em}
+.prose p{color:var(--ink2); font-size:16.5px}
+.concl{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-top:18px}
+.concl .card{padding:20px}
+.concl h3{font-size:17px}
+.concl ul{margin:0; padding-left:1.25em; color:var(--ink2); font-size:15px}
+.concl li{margin-bottom:7px}
+.closing{font-family:"Noto Serif TC",serif; font-size:clamp(19px,3vw,24px); font-weight:700; text-align:center; color:var(--blue-d); max-width:34em; margin:40px auto 10px; line-height:1.7}
+footer{margin-top:56px; border-top:1px solid var(--line); padding:22px 0 34px; color:var(--muted); font-size:14px; display:flex; flex-wrap:wrap; gap:6px 24px; justify-content:space-between}
+
+@media (max-width:820px){
+  .hero-grid,.grid2{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .sliders,.readouts,.concl{grid-template-columns:1fr}
+  .shot-grid{grid-template-columns:repeat(6,1fr)}
+  nav.top .brand{display:none}
+  nav.top .inner{padding:0 10px}
+  nav.top .links{margin:0; width:100%; justify-content:space-between; overflow-x:visible}
+  nav.top .links a{padding:8px 7px; font-size:13.5px}
+  table.data th,table.data td{padding:9px 6px; font-size:13px}
+  table.data th{white-space:normal}
+  .badge{white-space:normal; text-align:center}
+  .varbar{display:none}
+  header.hero{padding-top:92px}
+  .panel,.card{padding:18px}
+}
+@media (max-width:460px){
+  .stats{grid-template-columns:repeat(3,1fr); gap:8px}
+  .stat{padding:14px 4px 12px}
+  .stat .lab{font-size:13px}.stat .note{font-size:11.5px}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  table.params th{width:7.2em}
+  body{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="目錄導覽">
+  <div class="inner">
+    <a class="brand" href="#top">折射震測實驗心得報告</a>
+    <div class="links" id="navLinks">
+      <a href="#ch1" data-spy="ch1">1 儀器介紹</a>
+      <a href="#ch2" data-spy="ch2">2 原理介紹</a>
+      <a href="#ch3" data-spy="ch3">3 資料分析</a>
+      <a href="#ch4" data-spy="ch4">4 心得感想</a>
+    </div>
+  </div>
+  <div id="progress" aria-hidden="true"></div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="kicker">地球物理通論 · GEOPHYSICS FIELDWORK</div>
+    <h1>折射震測<br>實驗心得報告</h1>
+    <p class="sub">看不見的地下，怎麼知道？<br>從敲擊、到時與走時曲線，建立地下速度模型</p>
+
+    <figure class="xsec" style="margin-left:0;margin-right:0">
+      <svg viewBox="0 0 920 250" role="img" aria-label="折射震測示意：鐵鎚震源在地表敲擊，直達波沿地表傳播，折射波沿下層高速界面傳播後回到受波器">
+        <rect x="0" y="96" width="920" height="62" fill="#c4e2f4"/>
+        <rect x="0" y="158" width="920" height="78" rx="10" fill="#8fc6e8"/>
+        <line x1="20" y1="96" x2="900" y2="96" stroke="#0d3a5c" stroke-width="3"/>
+        <line x1="20" y1="158" x2="900" y2="158" stroke="#0d3a5c" stroke-width="2" stroke-dasharray="9 7"/>
+        <text x="36" y="128" font-size="16" fill="#155e93" font-weight="700">上層 V₁</text>
+        <text x="36" y="196" font-size="16" fill="#0d3a5c" font-weight="700">下層 V₂（速度較快）</text>
+        <text x="470" y="146" font-size="15" fill="#155e93">沿界面傳播的折射波（頭波）</text>
+        <circle cx="150" cy="84" r="14" fill="#d97706"/>
+        <text x="104" y="48" font-size="16" fill="#0d3a5c" font-weight="900">震源（鐵鎚）</text>
+        <line x1="164" y1="90" x2="420" y2="90" stroke="#d97706" stroke-width="4"/>
+        <text x="238" y="72" font-size="15" fill="#d97706" font-weight="900">直達波</text>
+        <polyline points="150,96 300,158 700,158 800,96" fill="none" stroke="#0d3a5c" stroke-width="3.5"/>
+        <g fill="#155e93">
+          <polygon points="420,96 404,72 436,72"/>
+          <polygon points="580,96 564,72 596,72"/>
+          <polygon points="740,96 724,72 756,72"/>
+          <polygon points="862,96 846,72 878,72"/>
+        </g>
+        <text x="520" y="48" font-size="16" fill="#0d3a5c" font-weight="900">24 支受波器（間距 2 m，0–46 m）</text>
+      </svg>
+      <figcaption>圖：折射震測的基本幾何——震源逐點移動、受波器固定布設，量測初達波到時。</figcaption>
+    </figure>
+
+    <div class="hero-grid">
+      <div class="card">
+        <h3>實習資訊</h3>
+        <ul class="info-list">
+          <li><b>日期</b>2026 年 10 月 7 日（日間、晴）</li>
+          <li><b>地點</b>臺北市立大學圖書館後方</li>
+          <li><b>測線</b>202610_UTELS，由北向南</li>
+          <li><b>參與人數</b>20 人</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>報告人</h3>
+        <ul class="info-list">
+          <li><b>課程名稱</b>地球物理通論</li>
+          <li><b>姓名</b>蕭筠安</li>
+          <li><b>學號</b>U11310036</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="summary">
+      <b>一句話摘要：</b>本次實習以鐵鎚為震源、24 支受波器接收初達波，嘗試由走時曲線推估地下速度結構。資料在支距 8–14 m 段給出約 533–578 m/s 的穩定視速度；但近支距自動挑選受參數影響，尚不足以可靠求得上層速度 V₁、下層速度 V₂ 與界面深度——這份「知道自己還不知道什麼」，正是本次實驗最重要的收穫之一。
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num">24 支</div><div class="lab">受波器固定布設</div><div class="note">間距 2 m，涵蓋 0–46 m</div></div>
+      <div class="stat"><div class="num">12 炮</div><div class="lab">震源點每 4 m 一點</div><div class="note">位置 0–44 m</div></div>
+      <div class="stat"><div class="num">288 道</div><div class="lab">12 炮 × 24 道</div><div class="note">每道 2000 個樣本</div></div>
+    </div>
+
+    <h3 class="block">實驗概覽：我們到底量了什麼？</h3>
+    <p class="lede">折射震測不是直接「看見」地下，而是主動產生震波，量測震波抵達不同距離受波器的時間（到時），再由距離與時間的關係推論地下介質的速度與界面位置。本次實習在校園真實場域進行：受波器固定布設、震源逐點移動，每一炮都從不同的震源—受波器幾何檢驗同一個地下模型。</p>
+    <div class="steps" aria-label="科學建模的六個步驟">
+      <div class="step"><div class="n">1</div><div class="t">提出問題</div><div class="d">看不見的地下有什麼？</div></div>
+      <div class="step"><div class="n">2</div><div class="t">設計觀測</div><div class="d">震源＋受波器</div></div>
+      <div class="step"><div class="n">3</div><div class="t">取得證據</div><div class="d">距離＋到時</div></div>
+      <div class="step"><div class="n">4</div><div class="t">找出規律</div><div class="d">走時曲線</div></div>
+      <div class="step"><div class="n">5</div><div class="t">建立模型</div><div class="d">地下速度結構</div></div>
+      <div class="step"><div class="n">6</div><div class="t">檢驗修正</div><div class="d">多震源資料互相核對</div></div>
+    </div>
+    <p class="lede" style="font-size:15px">以下四章即依此歷程展開：儀器介紹、原理介紹、資料分析、心得感想。</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= 第一章 ================= -->
+<section class="chapter" id="ch1">
+  <div class="ch-head"><div class="ch-num">1</div><div><div class="en">INSTRUMENTATION</div><h2>儀器介紹</h2></div></div>
+  <p class="lede">一套震測系統只有三個角色：產生振動的震源、把振動變成電訊號的受波器（檢波器），以及負責觸發對時、同步記錄與疊加的記錄器。三者缺一不可，而且每一環節的品質都會直接反映在最後的波形上。</p>
+
+  <div class="grid2">
+    <div class="inst">
+      <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#155e93" stroke-width="2" stroke-linecap="round"><path d="M14 4l6 6M11 7l6 6-2.5 2.5-6-6zM9.5 12.5L3 19a1.8 1.8 0 0 0 2.5 2.5L12 15"/></svg></div>
+      <h3>鐵鎚震源與 trigger</h3>
+      <p>以鐵鎚敲擊鐵板產生人工震源，鐵板提供穩定的耦合面，讓每次敲擊的能量盡量一致。鎚上的感測器透過訊號線回傳 trigger，把敲擊瞬間定義為 t = 0——這是判讀每個受波器到時的時間基準。沒有可靠的 t = 0，就無法計算震波走了多久。</p>
+      <span class="tag">12 個震源點 · 每 4 m 一點 · 0–44 m</span>
+    </div>
+    <div class="inst">
+      <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#155e93" stroke-width="2" stroke-linejoin="round"><path d="M12 4l7 13H5z"/><path d="M12 17v3" stroke-linecap="round"/></svg></div>
+      <h3>受波器 × 24</h3>
+      <p>24 支速度型受波器以 2 m 間距固定插設，涵蓋 0–46 m。受波器必須與地面良好耦合（踩實、壓平、避開干擾），才能把地面振動轉換成可靠的電訊號；每支受波器也要對應正確的 channel 與位置，否則訊號再清楚也無法解釋。</p>
+      <span class="tag">固定布設 · 間距 2 m · 0–46 m</span>
+    </div>
+    <div class="inst">
+      <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#155e93" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15c2-6 4-6 5 0s3 6 5 0"/></svg></div>
+      <h3>Geometrics DAS-1 記錄器</h3>
+      <p>24 通道同步取樣，接收受波器訊號與鎚的 trigger，並將資料傳送至電腦顯示與儲存。電源、訊號線與電腦通訊線都接入記錄器後，整個系統才算整合完成。</p>
+      <span class="tag">24 通道同步取樣</span>
+    </div>
+    <div class="inst">
+      <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#155e93" stroke-width="2" stroke-linecap="round"><path d="M4 7c3-4 5-4 8 0s5 4 8 0M4 13c3-4 5-4 8 0s5 4 8 0M4 19c3-4 5-4 8 0s5 4 8 0"/></svg></div>
+      <h3>重複敲擊與疊加（stacking）</h3>
+      <p>同一震源點重複敲擊並疊加：訊號同相加強、隨機雜訊互相抵消，訊噪比因此提高。本次各炮疊加 3–15 次不等，這個差異後來真的出現在資料品質上（見第三章）。</p>
+      <span class="tag">各炮疊加 3–15 次</span>
+    </div>
+  </div>
+
+  <div class="panel" id="linePanel">
+    <h3>互動圖：測線與 12 個震源點</h3>
+    <p class="hint">點選下方任一震源點（Shot 1–12），圖上會標出它的位置，並顯示該炮的疊加次數。三角形為 24 支固定受波器（0–46 m）。</p>
+    <svg class="chart" id="lineSvg" viewBox="0 0 920 215" role="img" aria-label="測線示意圖：24 支受波器固定於 0 到 46 公尺，12 個震源點每 4 公尺一點"></svg>
+    <div class="shot-grid" id="shotGrid" role="group" aria-label="選擇震源點"></div>
+    <div class="detail" id="shotDetail" aria-live="polite"></div>
+  </div>
+
+  <h3 class="block">關鍵採集參數</h3>
+  <table class="params">
+    <tr><th>施測日期／天氣</th><td>2026-10-07，日間、晴</td></tr>
+    <tr><th>測區／測線</th><td>北市大圖書館後方，202610_UTELS，由北向南</td></tr>
+    <tr><th>記錄儀器</th><td>Geometrics DAS-1，24 通道</td></tr>
+    <tr><th>受波器</th><td>24 支，間距 2 m，0–46 m（固定布設）</td></tr>
+    <tr><th>震源</th><td>鐵鎚敲擊鐵板，12 炮，間距 4 m，0–44 m</td></tr>
+    <tr><th>取樣間隔</th><td>0.25 ms（每道 2000 樣本）</td></tr>
+    <tr><th>紀錄長度</th><td>0.5 s</td></tr>
+    <tr><th>濾波設定</th><td>Low／High／Notch 全部關閉</td></tr>
+    <tr><th>各炮疊加</th><td>3–15 次</td></tr>
+  </table>
+  <p style="margin-top:16px;color:var(--ink2)">取樣間隔 0.25 ms 的意義：到時差常在毫秒等級，取樣越密，越能精細判讀初達波抵達的瞬間。原始資料以 SEG-2 記錄、整併為 SEG-Y（12 炮 × 24 道 × 2000 點）供後續處理；需注意原始檔頭中的幾何為儀器預設值，真實幾何應以幾何檔與野外紀錄為準。</p>
+  <div class="keypoint"><b>本章重點：</b>好的資料是設計出來的——耦合、對時、位置標示與疊加次數，在敲下第一鎚之前就已決定了分析能走多遠。</div>
+</section>
+
+<!-- ================= 第二章 ================= -->
+<section class="chapter" id="ch2">
+  <div class="ch-head"><div class="ch-num">2</div><div><div class="en">PRINCIPLES</div><h2>原理介紹</h2></div></div>
+  <p class="lede">同一次敲擊會同時產生多種波。折射震測關心的是每個受波器最先抵達的波——初達波（first arrival）。把各受波器的（支距，到時）畫在時間—距離圖（t–x 圖）上，得到走時曲線；曲線的斜率是速度的倒數（1/v），讀出斜率，就等於量到了地下介質的性質。</p>
+
+  <h3 class="block">兩層水平介質模型</h3>
+  <p class="lede">先假設地下是兩層水平介質：上層速度 V₁、厚度 h，下層速度 V₂ 且 V₂ &gt; V₁。震波有兩條路可以先到：</p>
+  <div class="grid2">
+    <div class="inst">
+      <h3>直達波：最短的路</h3>
+      <p>沿地表直接傳到受波器，近距離時最先抵達。走時與支距成正比，在 t–x 圖上是一條通過原點的直線，斜率為 1/V₁。</p>
+      <span class="tag">t = x / V₁</span>
+    </div>
+    <div class="inst">
+      <h3>折射波（頭波）：更長但更快的路</h3>
+      <p>以臨界角入射下層高速介質，沿界面傳播再折射回地表。路徑較長，但大部分路程在高速層中完成；支距夠大時反而先到，t–x 圖斜率變小（1/V₂）。</p>
+      <span class="tag">t = x / V₂ + tᵢ</span>
+    </div>
+  </div>
+
+  <div class="formula" aria-label="折射震測基本公式">
+    <div class="row">臨界角：<b>sin θ<sub>c</sub> = V₁ / V₂</b></div>
+    <div class="row">直達波：<b>t = x / V₁</b>　　折射波：<b>t = x / V₂ + tᵢ</b></div>
+    <div class="row">截距時間：<b>tᵢ = 2h·cos θ<sub>c</sub> / V₁</b>　→　界面深度：<b>h = tᵢ·V₁ / (2 cos θ<sub>c</sub>)</b></div>
+  </div>
+  <p style="margin-top:16px;color:var(--ink2)">兩條直線交會的支距稱為交越距離：交越點之前直達波先到，之後折射波先到。因此走時曲線出現兩段不同斜率，正是地下至少有兩層速度不同介質的證據。反過來說，要用截距時間法求出 V₁、V₂ 與 h，前提是兩段斜率都被可靠量到——這一點在第三章會成為關鍵限制。</p>
+
+  <div class="panel" id="simPanel">
+    <h3>互動模擬：t–x 走時曲線（教學示意）</h3>
+    <p class="hint">拖動滑桿調整上層速度 V₁、下層速度 V₂ 與界面深度 h，即時觀察直達波、折射波與初達波（兩者較早者）的走時曲線如何改變。<b>這是兩層水平介質的教學示意，不是本次實測資料的反演結果。</b></p>
+    <div class="sliders">
+      <div class="slider-box">
+        <label for="v1">上層速度 V₁ <output id="v1Out">400 m/s</output></label>
+        <input type="range" id="v1" min="150" max="900" step="10" value="400">
+        <div class="range-note"><span>150</span><span>900 m/s</span></div>
+      </div>
+      <div class="slider-box">
+        <label for="v2">下層速度 V₂ <output id="v2Out">1200 m/s</output></label>
+        <input type="range" id="v2" min="300" max="3000" step="10" value="1200">
+        <div class="range-note"><span>300</span><span>3000 m/s</span></div>
+      </div>
+      <div class="slider-box">
+        <label for="hh">界面深度 h <output id="hOut">5.0 m</output></label>
+        <input type="range" id="hh" min="1" max="15" step="0.5" value="5">
+        <div class="range-note"><span>1</span><span>15 m</span></div>
+      </div>
+    </div>
+    <svg class="chart" id="simSvg" viewBox="0 0 920 460" role="img" aria-label="t–x 走時曲線模擬圖：直達波、折射波與初達波隨支距的到時"></svg>
+    <div class="legend">
+      <span><span class="sw" style="background:#d97706"></span>直達波 t = x/V₁</span>
+      <span><span class="sw" style="background:#1f7fc1"></span>折射波 t = x/V₂ + tᵢ</span>
+      <span><span class="sw" style="background:#0d3a5c"></span>初達波（兩者較早者）</span>
+    </div>
+    <div class="readouts">
+      <div class="readout"><div class="v" id="roTheta">—</div><div class="l">臨界角 θ<sub>c</sub> = asin(V₁/V₂)</div></div>
+      <div class="readout"><div class="v" id="roTi">—</div><div class="l">截距時間 tᵢ</div></div>
+      <div class="readout"><div class="v" id="roXc">—</div><div class="l">交越距離（之後折射波先到）</div></div>
+    </div>
+    <div class="detail" id="simNote" aria-live="polite"></div>
+  </div>
+
+  <h3 class="block">其他波種：反射波與表面波</h3>
+  <p style="color:var(--ink2)"><b>反射波</b>向下打到界面再彈回地表，走的是來回路徑；反射法通常需要更複雜的排列與大量疊加，本次幾何（2 m 排列、4 m 炮距、0.5 s 紀錄）是為初達波量測設計的折射震測。</p>
+  <p style="color:var(--ink2)"><b>表面波（ground roll）</b>沿地表滾動，能量集中在淺層，振幅大、速度慢（本次約 160 m/s 量級）。它在波形上是一大片低頻能量，很容易被誤認為初達波，是挑選到時時最需要提防的干擾；適當的帶通濾波可以壓抑它，讓初達波浮現。</p>
+  <div class="keypoint"><b>本章重點：</b>「走得最短，不一定最早到。」斜率改變代表控制初達波的傳播路徑與速度改變；模型是否成立，要由資料的兩段斜率來辯護。</div>
+</section>
+
+<!-- ================= 第三章 ================= -->
+<section class="chapter" id="ch3">
+  <div class="ch-head"><div class="ch-num">3</div><div><div class="en">DATA ANALYSIS</div><h2>資料分析</h2></div></div>
+  <p class="lede">分析流程依序為：讀取 SEG-Y 資料（288 道）→ 帶通濾波壓抑表面波與環境雜訊 → 逐道挑選初達波到時 → 依支距整理 t–x 資料 → 檢核品質與穩定度 → 嘗試建立速度模型。以下數字來自以 Python 進行的分析（ObsPy 前處理、AIC 自動挑選、參數敏感度測試），任何人重跑都會得到相同結果。</p>
+
+  <div class="stats">
+    <div class="stat"><div class="num">288 道</div><div class="lab">總紀錄道數</div><div class="note">12 炮 × 24 道，無死道</div></div>
+    <div class="stat"><div class="num">206 道</div><div class="lab">SNR ≥ 25 dB 的可用道</div><div class="note">約占 72%</div></div>
+    <div class="stat"><div class="num">約 30 m</div><div class="lab">有效支距上限</div><div class="note">超過後中位 SNR &lt; 12 dB</div></div>
+  </div>
+
+  <h3 class="block">結果一：訊號在約 30 m 之後輸給雜訊</h3>
+  <p style="color:var(--ink2)">鐵鎚能量有限：近支距訊噪比可超過 50 dB，但隨支距快速衰減；支距超過約 30 m 後，初達波已埋在圖書館周邊的交通與行人等環境雜訊裡。因此本次反演只能倚靠測線中段的資料，而不是全部 46 m 展距。</p>
+
+  <div class="panel">
+    <h3>圖 1　各炮疊加次數</h3>
+    <p class="hint">取自 SEG-2 檔頭 STACK 欄位。點選任一長條查看該炮位置與疊加次數（與第一章測線圖同步）。</p>
+    <div class="bars" id="stackBars" role="group" aria-label="各炮疊加次數長條圖"></div>
+    <div class="bar-labels" id="stackLabels" aria-hidden="true"></div>
+    <div class="axis-note">炮號 Shot（震源位置依序為 0、4、8 … 44 m）· 縱軸：疊加次數</div>
+    <div class="detail" id="stackDetail" aria-live="polite"></div>
+  </div>
+  <p style="margin-top:14px;color:var(--ink2)">Shot 8（28 m）僅疊加 3 次，是全線最少的一炮，也直接反映在該炮的訊噪比上——這正是「為什麼不是敲一次就好」最好的現場反例。</p>
+
+  <h3 class="block">結果二：8–14 m 段的視速度穩定，約 533–578 m/s</h3>
+  <p style="color:var(--ink2)">把高訊噪比的自動挑選結果依支距分組，支距 8–14 m 的視速度落在 533–578 m/s，且在參數敏感度測試中幾乎不隨挑選視窗改變（變動僅 2–9%），是本資料中最可信的一段。相對地，單一直線擬合全部資料得到約 470 m/s、殘差 rms 高達 11.1 ms，顯示單一速度無法解釋整組資料。</p>
+
+  <div class="panel">
+    <h3>圖 2　初達波中位到時隨支距的變化（t–x 圖）</h3>
+    <p class="hint">點選或將游標移到任一資料點，查看該支距分組的道數、中位到時、視速度與穩定度。實心點（8–14 m）通過穩定度檢驗；空心點為不穩定分組。</p>
+    <svg class="chart" id="offsetSvg" viewBox="0 0 920 470" role="img" aria-label="各支距分組中位到時 t–x 圖，8 到 14 公尺段為穩定可用"></svg>
+    <div class="legend">
+      <span><span class="sw" style="background:#1f7fc1;border-radius:50%"></span>穩定可用（8–14 m）</span>
+      <span><span class="sw" style="background:#fff;border:2px solid #8aa5b8;border-radius:50%"></span>不穩定／不可用</span>
+      <span><span class="sw" style="background:repeating-linear-gradient(90deg,#d97706 0 6px,transparent 6px 11px);height:4px;vertical-align:middle"></span>穩定段趨勢（視速度約 533–578 m/s）</span>
+    </div>
+    <div class="detail" id="offsetDetail" aria-live="polite"></div>
+  </div>
+
+  <div class="table-scroll">
+    <table class="data" id="offsetTable" aria-label="各支距分組視速度與穩定度表">
+      <thead><tr><th>支距</th><th>道數</th><th>中位到時</th><th>視速度</th><th>穩定度判定</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="axis-note">點選表格任一列，可與上方 t–x 圖同步查看該分組。近支距（&lt;8 m）受挑選參數主導，16 m 段訊噪比已不足。</p>
+
+  <h3 class="block">結果三：我得到的數字，是資料給的還是參數給的？</h3>
+  <p style="color:var(--ink2)">自動挑選器用「視速度視窗」限制搜尋範圍，支距越小視窗越窄。把視窗下限掃過 160–300 m/s 後發現：近支距的視速度跟著參數大幅變動（55–88%），代表那個看似「近支距約 300 m/s、遠支距約 600 m/s」的兩層故事中，300 m/s 其實是挑選視窗造出來的，不是量到的。另一種方法得到的約 145 m/s，則與能量最強的表面波（約 160 m/s 量級）有關，同樣不能當作已確認的上層直達波速度 V₁。</p>
+
+  <div class="warn"><b>誠實的限制：</b>兩層模型需要近支距直達波給 V₁、遠支距折射波給 V₂；自動挑選只穩穩拿到 8–14 m 一段，而 V₁ 所在的近支距正是它最不可靠之處。因此本報告<b>不宣稱已求得可靠的 V₁、V₂ 或界面深度</b>。下一步應逐道人工判讀初達波（近支距優先）、以互換時間檢核（本次 35 組配對中位差 1.5 ms，是個不錯的一致性指標），找出斜率轉折後再用截距時間法求解。</div>
+</section>
+
+<!-- ================= 第四章 ================= -->
+<section class="chapter" id="ch4">
+  <div class="ch-head"><div class="ch-num">4</div><div><div class="en">REFLECTION</div><h2>心得感想</h2></div></div>
+  <div class="prose">
+    <p>第一次參與震測野外實驗，記憶比想像中鮮明。鐵鎚比預期重得多，舉起來手臂就開始抖；每敲一發都要舉鎚、瞄準、等現場喊「可以敲了」、敲完看螢幕，波形不滿意就再敲。同一個點最多敲了 15 次，整條測線合計約 150 次。一天下來虎口是麻的、肩膀是酸的，但看到波形一次比一次乾淨時，那種成就感無法取代。</p>
+    <h3 class="block">從「敲擊」到「證據」</h3>
+    <p>原本以為實驗就是把儀器架好、敲一敲、記錄數字。實際參與後才理解，每個環節都在決定證據的品質：受波器耦合不好、channel 對錯、trigger 對時不準、疊加次數太少，都會讓後面的分析寸步難行。Shot 8 只疊加 3 次的品質落差，就是最直接的一課——好的資料是設計出來的，不是敲出來的。</p>
+    <h3 class="block">老師的分析有點難，但我記住了一件事</h3>
+    <p>測完之後老師開始分析，坦白說，濾波、挑選初達波、t–x 圖、速度模型，每一步背後都有前提條件，對第一次接觸的人真的有點難。但也因為這樣，我覺得資料與人之間是有連結的：那些看似雜亂的波形，是我們一下一下敲出來的；每一個初達波到時，都對應著現場某個人舉鎚的那幾秒鐘。把這層連結記住，之後學分析步驟就不只是背公式。</p>
+    <p>最讓我意外的是穩定度檢驗那一步：原本看起來很漂亮的「兩層速度」故事，檢驗後才發現近支距的數字是參數造出來的。學會懷疑自己的結果、分辨「資料給的」與「方法給的」，比算出一個數字更重要。這也呼應了課程的核心：地球物理不是直接看見地下，而是用可觀測的證據建立模型，再用新資料檢驗與修正它。</p>
+  </div>
+
+  <h3 class="block">結論與下一步</h3>
+  <div class="concl">
+    <div class="card">
+      <h3>可信的結論</h3>
+      <ul>
+        <li>288 道中 206 道訊噪比達標（SNR ≥ 25 dB）</li>
+        <li>支距 8–14 m 段視速度約 533–578 m/s 且穩定</li>
+        <li>有效支距約至 30 m</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>尚不能宣稱</h3>
+      <ul>
+        <li>可靠的 V₁、V₂ 與界面深度</li>
+        <li>近支距初達波仍需人工逐道判讀</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>下一步</h3>
+      <ul>
+        <li>人工挑選初達波、互換時間檢核</li>
+        <li>找出走時斜率轉折，再以截距時間法求速度模型</li>
+        <li>野外提高疊加次數、改善耦合、預先量測背景雜訊</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:18px;color:var(--ink2)"><b>應用想像：</b>估計岩盤深度、鬆散層厚度、工程基地地下條件、邊坡與地下管線——震波能先替我們「看」一眼看不見的地下。</p>
+
+  <p class="closing">這次實習最讓我意外的不是學會多少公式，而是「把事情做到可以判讀為止」這件事本身。敲到第 15 次還不滿意、直到波形終於站得住的那種固執，是老師在現場教會我的事。</p>
+</section>
+
+<footer>
+  <span>折射震測實驗心得報告</span>
+  <span>地球物理通論 · 蕭筠安 · U11310036</span>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+function el(name,attrs,parent,text){
+  var n=document.createElementNS(NS,name);
+  for(var k in attrs) n.setAttribute(k,attrs[k]);
+  if(text!=null) n.textContent=text;
+  if(parent) parent.appendChild(n);
+  return n;
+}
+
+/* ---------- data (from field record / analysis) ---------- */
+var STACK=[15,14,14,15,13,9,11,3,11,13,9,14];        // Shot 1..12
+var SHOT_POS=STACK.map(function(_,i){return i*4;});    // 0..44 m
+var OFFSETS=[                                          // offset groups
+  {x:2, n:23, t:6.2,  v:320, varPct:67, stable:false},
+  {x:4, n:22, t:12.9, v:311, varPct:55, stable:false},
+  {x:6, n:21, t:16.8, v:358, varPct:88, stable:false},
+  {x:8, n:20, t:14.6, v:547, varPct:4,  stable:true},
+  {x:10,n:19, t:18.8, v:533, varPct:4,  stable:true},
+  {x:12,n:16, t:20.8, v:578, varPct:2,  stable:true},
+  {x:14,n:16, t:24.5, v:571, varPct:9,  stable:true},
+  {x:16,n:11, t:27.2, v:587, varPct:16, stable:false}
+];
+
+/* ---------- scroll spy + progress ---------- */
+var navLinks=document.querySelectorAll("#navLinks a");
+var spy=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      navLinks.forEach(function(a){a.classList.toggle("active",a.dataset.spy===e.target.id);});
+    }
+  });
+},{rootMargin:"-30% 0px -55% 0px"});
+["ch1","ch2","ch3","ch4"].forEach(function(id){spy.observe(document.getElementById(id));});
+var prog=document.getElementById("progress");
+function onScroll(){
+  var h=document.documentElement;
+  var max=h.scrollHeight-h.clientHeight;
+  prog.style.width=(max>0?(h.scrollTop/max)*100:0)+"%";
+}
+window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
+
+/* ---------- survey line + shot selection (shared with stacking chart) ---------- */
+var lineSvg=document.getElementById("lineSvg");
+var LX0=60, LX1=880, LY=118;                       // plot geometry
+function lx(m){ return LX0+(m/46)*(LX1-LX0); }
+// ground + layers
+el("rect",{x:LX0,y:LY,width:LX1-LX0,height:34,fill:"#c4e2f4"},lineSvg);
+el("rect",{x:LX0,y:LY+34,width:LX1-LX0,height:34,fill:"#8fc6e8"},lineSvg);
+el("line",{x1:LX0,y1:LY,x2:LX1,y2:LY,stroke:"#0d3a5c","stroke-width":3},lineSvg);
+el("line",{x1:LX0,y1:LY+34,x2:LX1,y2:LY+34,stroke:"#0d3a5c","stroke-width":1.6,"stroke-dasharray":"8 6"},lineSvg);
+el("text",{x:LX0+6,y:LY+22,"font-size":13,fill:"#155e93","font-weight":700},lineSvg,"上層");
+el("text",{x:LX0+6,y:LY+56,"font-size":13,fill:"#0d3a5c","font-weight":700},lineSvg,"下層");
+// distance axis
+[0,10,20,30,40,46].forEach(function(m){
+  el("line",{x1:lx(m),y1:LY+68,x2:lx(m),y2:LY+76,stroke:"#5b7d96","stroke-width":1.5},lineSvg);
+  el("text",{x:lx(m),y:LY+94,"font-size":13,fill:"#5b7d96","text-anchor":"middle"},lineSvg,m+" m");
+});
+el("text",{x:LX0,y:26,"font-size":15,fill:"#0d3a5c","font-weight":900},lineSvg,"北（0 m）");
+el("text",{x:LX1,y:26,"font-size":15,fill:"#0d3a5c","font-weight":900,"text-anchor":"end"},lineSvg,"南（46 m）");
+// rays group (under markers)
+var rays=el("g",{},lineSvg);
+// geophones
+for(var g=0;g<24;g++){
+  var gx=lx(g*2);
+  el("polygon",{points:gx+","+(LY)+" "+(gx-8)+","+(LY-20)+" "+(gx+8)+","+(LY-20),fill:"#155e93"},lineSvg);
+}
+el("text",{x:(LX0+LX1)/2,y:LY-34,"font-size":14,fill:"#155e93","font-weight":700,"text-anchor":"middle"},lineSvg,"▲ 24 支受波器（間距 2 m，固定）");
+// shot markers on line
+var shotMarkers=[];
+SHOT_POS.forEach(function(pos,i){
+  var c=el("circle",{cx:lx(pos),cy:LY-2,r:6,fill:"#fff",stroke:"#d97706","stroke-width":2.5},lineSvg);
+  shotMarkers.push(c);
+});
+var srcStar=el("g",{},lineSvg);
+
+var shotGrid=document.getElementById("shotGrid");
+var shotBtns=[];
+STACK.forEach(function(s,i){
+  var b=document.createElement("button");
+  b.type="button"; b.className="shot-btn"+(s<=3?" low":"");
+  b.innerHTML="Shot "+(i+1)+"<small>"+SHOT_POS[i]+" m · 疊加 "+s+"</small>";
+  b.setAttribute("aria-pressed","false");
+  b.addEventListener("click",function(){selectShot(i);});
+  shotGrid.appendChild(b); shotBtns.push(b);
+});
+
+/* stacking bars */
+var barsBox=document.getElementById("stackBars");
+var labelsBox=document.getElementById("stackLabels");
+var barCols=[];
+STACK.forEach(function(s,i){
+  var b=document.createElement("button");
+  b.type="button"; b.className="bar-col"+(s<=3?" low":"");
+  b.setAttribute("aria-label","Shot "+(i+1)+"，位置 "+SHOT_POS[i]+" 公尺，疊加 "+s+" 次");
+  b.setAttribute("aria-pressed","false");
+  b.innerHTML='<span class="bv">'+s+'</span><span class="bar" style="height:'+(s/16*100)+'%"></span>';
+  b.addEventListener("click",function(){selectShot(i);});
+  b.addEventListener("mouseenter",function(){selectShot(i);});
+  barsBox.appendChild(b); barCols.push(b);
+  var lab=document.createElement("span"); lab.textContent=(i+1); labelsBox.appendChild(lab);
+});
+
+var shotDetail=document.getElementById("shotDetail");
+var stackDetail=document.getElementById("stackDetail");
+function shotNote(i){
+  var s=STACK[i];
+  if(i===7) return "全線疊加最少的一炮，訊噪比明顯受影響——疊加太少，雜訊壓不下去。";
+  if(s>=14) return "疊加次數充足，訊號同相加強、隨機雜訊被有效壓抑。";
+  if(s>=11) return "疊加次數中等，波形品質大致可用。";
+  return "疊加次數偏少，判讀初達波時需更謹慎。";
+}
+function selectShot(i){
+  shotBtns.forEach(function(b,j){
+    b.classList.toggle("sel",j===i);
+    b.setAttribute("aria-pressed",j===i?"true":"false");
+  });
+  barCols.forEach(function(b,j){
+    b.classList.toggle("sel",j===i);
+    b.setAttribute("aria-pressed",j===i?"true":"false");
+  });
+  shotMarkers.forEach(function(c,j){
+    c.setAttribute("fill",j===i?"#d97706":"#fff");
+    c.setAttribute("r",j===i?9:6);
+  });
+  // rays from selected source to geophones
+  while(rays.firstChild) rays.removeChild(rays.firstChild);
+  var sx=lx(SHOT_POS[i]);
+  for(var g2=0;g2<24;g2++){
+    el("line",{x1:sx,y1:LY-8,x2:lx(g2*2),y2:LY-20,stroke:"#d97706","stroke-width":1,opacity:0.28},rays);
+  }
+  while(srcStar.firstChild) srcStar.removeChild(srcStar.firstChild);
+  el("text",{x:sx,y:LY-52,"font-size":15,fill:"#d97706","font-weight":900,"text-anchor":"middle"},srcStar,"⚒ Shot "+(i+1));
+  var maxOff=Math.max(SHOT_POS[i]-0,46-SHOT_POS[i]);
+  var html='<div class="dt">Shot '+(i+1)+'｜震源位置 '+SHOT_POS[i]+' m</div>'+
+    '<div class="nums"><span>疊加次數 <b>'+STACK[i]+' 次</b></span>'+
+    '<span>到最遠受波器支距 <b>'+maxOff+' m</b></span>'+
+    '<span>接收道數 <b>24 道</b></span></div>'+
+    '<p style="margin-top:8px">'+shotNote(i)+'</p>';
+  shotDetail.innerHTML=html;
+  stackDetail.innerHTML=html;
+}
+selectShot(7); // start on the instructive Shot 8
+
+/* ---------- t-x simulator ---------- */
+var simSvg=document.getElementById("simSvg");
+var v1In=document.getElementById("v1"), v2In=document.getElementById("v2"), hIn=document.getElementById("hh");
+var SX0=78,SX1=884,SY0=34,SY1=398, XMAX=46;
+function drawSim(){
+  var V1=+v1In.value, V2=+v2In.value, H=+hIn.value;
+  if(V2<=V1+50){ V2=V1+50; v2In.value=V2; }   // refraction needs V2>V1
+  document.getElementById("v1Out").textContent=V1+" m/s";
+  document.getElementById("v2Out").textContent=V2+" m/s";
+  document.getElementById("hOut").textContent=H.toFixed(1)+" m";
+  var ratio=V1/V2, theta=Math.asin(ratio), cosT=Math.cos(theta);
+  var ti=2*H*cosT/V1*1000;                       // ms
+  var xc=(ti/1000)/(1/V1-1/V2);                  // m
+  var tDirectMax=XMAX/V1*1000, tRefrMax=XMAX/V2*1000+ti;
+  var TMAX=Math.max(tDirectMax,tRefrMax)*1.12;
+  function X(m){return SX0+(m/XMAX)*(SX1-SX0);}
+  function Y(t){return SY1-(t/TMAX)*(SY1-SY0);}
+  while(simSvg.firstChild) simSvg.removeChild(simSvg.firstChild);
+  // grid + axes
+  var tStep=TMAX>160?50:(TMAX>80?25:10);
+  for(var t=0;t<=TMAX;t+=tStep){
+    el("line",{x1:SX0,y1:Y(t),x2:SX1,y2:Y(t),stroke:"#e2eff8","stroke-width":1},simSvg);
+    el("text",{x:SX0-10,y:Y(t)+5,"font-size":13,fill:"#5b7d96","text-anchor":"end"},simSvg,Math.round(t));
+  }
+  for(var m=0;m<=XMAX;m+=5){
+    el("line",{x1:X(m),y1:SY0,x2:X(m),y2:SY1,stroke:"#eef6fc","stroke-width":1},simSvg);
+    el("text",{x:X(m),y:SY1+24,"font-size":13,fill:"#5b7d96","text-anchor":"middle"},simSvg,m);
+  }
+  el("line",{x1:SX0,y1:SY0,x2:SX0,y2:SY1,stroke:"#8aa5b8","stroke-width":1.6},simSvg);
+  el("line",{x1:SX0,y1:SY1,x2:SX1,y2:SY1,stroke:"#8aa5b8","stroke-width":1.6},simSvg);
+  el("text",{x:SX1,y:SY1+48,"font-size":14,fill:"#2c5a7d","font-weight":700,"text-anchor":"end"},simSvg,"支距 x（m）");
+  el("text",{x:22,y:(SY0+SY1)/2,"font-size":14,fill:"#2c5a7d","font-weight":700,"text-anchor":"middle",transform:"rotate(-90 22 "+((SY0+SY1)/2)+")"},simSvg,"到時 t（ms）");
+  // direct & refracted lines
+  el("line",{x1:X(0),y1:Y(0),x2:X(XMAX),y2:Y(tDirectMax),stroke:"#d97706","stroke-width":2.5,"stroke-dasharray":"7 5"},simSvg);
+  el("line",{x1:X(0),y1:Y(ti),x2:X(XMAX),y2:Y(tRefrMax),stroke:"#1f7fc1","stroke-width":2.5,"stroke-dasharray":"7 5"},simSvg);
+  // first arrival (min of the two)
+  var pts=[];
+  for(var x=0;x<=XMAX;x+=0.5){
+    var td=x/V1*1000, tr=x/V2*1000+ti;
+    pts.push(X(x).toFixed(1)+","+Y(Math.min(td,tr)).toFixed(1));
+  }
+  el("polyline",{points:pts.join(" "),fill:"none",stroke:"#0d3a5c","stroke-width":4,"stroke-linejoin":"round"},simSvg);
+  // intercept marker
+  el("circle",{cx:X(0),cy:Y(ti),r:5.5,fill:"#1f7fc1"},simSvg);
+  el("text",{x:X(0)+12,y:Y(ti)-8,"font-size":14,fill:"#155e93","font-weight":900},simSvg,"tᵢ = "+ti.toFixed(1)+" ms");
+  // crossover marker
+  if(xc<=XMAX){
+    var tc=xc/V1*1000;
+    el("line",{x1:X(xc),y1:Y(tc),x2:X(xc),y2:SY1,stroke:"#d97706","stroke-width":1.6,"stroke-dasharray":"4 4"},simSvg);
+    el("circle",{cx:X(xc),cy:Y(tc),r:6.5,fill:"#fff",stroke:"#d97706","stroke-width":3},simSvg);
+    el("text",{x:X(xc),y:SY1+44,"font-size":13.5,fill:"#9a5a05","font-weight":900,"text-anchor":"middle"},simSvg,"交越 "+xc.toFixed(1)+" m");
+  }
+  document.getElementById("roTheta").textContent=(theta*180/Math.PI).toFixed(1)+"°";
+  document.getElementById("roTi").textContent=ti.toFixed(1)+" ms";
+  document.getElementById("roXc").textContent=xc.toFixed(1)+" m";
+  var note=document.getElementById("simNote");
+  if(xc>46){
+    note.innerHTML='<div class="dt">交越距離超出測線長度</div><p>在此參數下交越距離約 '+xc.toFixed(1)+' m，超過 46 m 展距——整條測線只看得到直達波，量不到折射波斜率，也就求不出 V₂ 與界面深度。這正是野外設計時展距必須夠長的原因。</p>';
+  }else if(xc<8){
+    note.innerHTML='<div class="dt">交越距離很短</div><p>直達波只在支距 '+xc.toFixed(1)+' m 以內先到，之後全是折射波。近支距可用來定 V₁ 的點很少，V₁ 會很難量準——與本次實測遇到的困難類似。</p>';
+  }else{
+    note.innerHTML='<div class="dt">兩段斜率都看得到</div><p>支距小於 '+xc.toFixed(1)+' m 時直達波先到（斜率 1/V₁），之後折射波接手（斜率 1/V₂）。兩段斜率與截距時間 tᵢ 都量到，才能用截距時間法反推界面深度 h。試著把 h 調大或 V₁ 調小，看看交越點如何移動。</p>';
+  }
+}
+[v1In,v2In,hIn].forEach(function(inp){inp.addEventListener("input",drawSim);});
+drawSim();
+
+/* ---------- offset t-x chart + table ---------- */
+var offSvg=document.getElementById("offsetSvg");
+var OX0=78,OX1=884,OY0=36,OY1=398, OXMAX=18, OYMAX=32;
+function OX(m){return OX0+(m/OXMAX)*(OX1-OX0);}
+function OY(t){return OY1-(t/OYMAX)*(OY1-OY0);}
+for(var t2=0;t2<=30;t2+=5){
+  el("line",{x1:OX0,y1:OY(t2),x2:OX1,y2:OY(t2),stroke:"#e2eff8","stroke-width":1},offSvg);
+  el("text",{x:OX0-10,y:OY(t2)+5,"font-size":13,fill:"#5b7d96","text-anchor":"end"},offSvg,t2);
+}
+for(var m2=0;m2<=18;m2+=2){
+  el("line",{x1:OX(m2),y1:OY0,x2:OX(m2),y2:OY1,stroke:"#eef6fc","stroke-width":1},offSvg);
+  el("text",{x:OX(m2),y:OY1+24,"font-size":13,fill:"#5b7d96","text-anchor":"middle"},offSvg,m2);
+}
+el("line",{x1:OX0,y1:OY0,x2:OX0,y2:OY1,stroke:"#8aa5b8","stroke-width":1.6},offSvg);
+el("line",{x1:OX0,y1:OY1,x2:OX1,y2:OY1,stroke:"#8aa5b8","stroke-width":1.6},offSvg);
+el("text",{x:OX1,y:OY1+50,"font-size":14,fill:"#2c5a7d","font-weight":700,"text-anchor":"end"},offSvg,"支距 offset（m）");
+el("text",{x:22,y:(OY0+OY1)/2,"font-size":14,fill:"#2c5a7d","font-weight":700,"text-anchor":"middle",transform:"rotate(-90 22 "+((OY0+OY1)/2)+")"},offSvg,"中位到時（ms）");
+// stable band shading 8-14
+el("rect",{x:OX(7.4),y:OY0,width:OX(14.6)-OX(7.4),height:OY1-OY0,fill:"#e2f3ec",opacity:0.65},offSvg);
+el("text",{x:(OX(7.4)+OX(14.6))/2,y:OY0+22,"font-size":13.5,fill:"#1a7f5a","font-weight":900,"text-anchor":"middle"},offSvg,"穩定段 8–14 m");
+// trend line through stable segment (approx 555 m/s, intercept ~0.2ms visual fit to medians)
+el("line",{x1:OX(6),y1:OY(6/0.555),x2:OX(16.4),y2:OY(16.4/0.555),stroke:"#d97706","stroke-width":2.5,"stroke-dasharray":"8 6"},offSvg);
+
+var offDetail=document.getElementById("offsetDetail");
+var tbody=document.querySelector("#offsetTable tbody");
+var pointEls=[], rowEls=[];
+function selectOffset(i){
+  pointEls.forEach(function(c,j){
+    c.setAttribute("stroke-width",j===i?4:2.5);
+    c.setAttribute("r",j===i?11:8.5);
+    if(j===i) c.setAttribute("stroke","#d97706");
+    else c.setAttribute("stroke",OFFSETS[j].stable?"#155e93":"#8aa5b8");
+  });
+  rowEls.forEach(function(r,j){r.classList.toggle("sel",j===i);});
+  var d=OFFSETS[i];
+  var verdict=d.stable
+    ? "通過穩定度檢驗：參數敏感度測試中視速度僅變動 "+d.varPct+"%，屬於可信的 8–14 m 穩定段。"
+    : (d.x<8
+      ? "不穩定：視速度隨挑選視窗參數變動高達 "+d.varPct+"%，這個數字主要是參數給的，不是資料給的。"
+      : "不穩定：此支距訊噪比已不足，視速度變動 "+d.varPct+"%，不宜用於建立速度模型。");
+  offDetail.innerHTML='<div class="dt">支距 '+d.x+' m 分組'+(d.stable?"（穩定）":"（不穩定）")+'</div>'+
+    '<div class="nums"><span>道數 <b>'+d.n+' 道</b></span>'+
+    '<span>中位到時 <b>'+d.t.toFixed(1)+' ms</b></span>'+
+    '<span>視速度 <b>'+d.v+' m/s</b></span>'+
+    '<span>參數變動 <b>'+d.varPct+'%</b></span></div>'+
+    '<p style="margin-top:8px">'+verdict+'</p>';
+}
+OFFSETS.forEach(function(d,i){
+  var c=el("circle",{
+    cx:OX(d.x),cy:OY(d.t),r:8.5,
+    fill:d.stable?"#1f7fc1":"#ffffff",
+    stroke:d.stable?"#155e93":"#8aa5b8","stroke-width":2.5,
+    style:"cursor:pointer",tabindex:"0",role:"button",
+    "aria-label":"支距 "+d.x+" 公尺，中位到時 "+d.t+" 毫秒，視速度 "+d.v+" 公尺每秒，"+(d.stable?"穩定":"不穩定")
+  },offSvg);
+  el("text",{x:OX(d.x),y:OY(d.t)-16,"font-size":13.5,fill:"#2c5a7d","font-weight":700,"text-anchor":"middle","pointer-events":"none"},offSvg,d.t.toFixed(1));
+  c.addEventListener("click",function(){selectOffset(i);});
+  c.addEventListener("mouseenter",function(){selectOffset(i);});
+  c.addEventListener("focus",function(){selectOffset(i);});
+  pointEls.push(c);
+
+  var tr=document.createElement("tr");
+  if(d.stable) tr.className="stable";
+  tr.innerHTML="<td>"+d.x+" m</td><td>"+d.n+"</td><td>"+d.t.toFixed(1)+" ms</td><td>"+d.v+" m/s</td>"+
+    '<td><span class="badge '+(d.stable?"ok":"bad")+'">'+(d.stable?"穩定":"不穩定")+"（變動 "+d.varPct+'%）</span>'+
+    '<span class="varbar"><i style="width:'+d.varPct+'%"></i></span></td>';
+  tr.addEventListener("click",function(){selectOffset(i);});
+  tr.addEventListener("mouseenter",function(){selectOffset(i);});
+  tbody.appendChild(tr); rowEls.push(tr);
+});
+selectOffset(5); // default: 12 m, most stable (2%)
+})();
+</script>
+</body>
+</html>
